@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Hero 01 — Cinematic Split</title>
+<link href="[fonts.googleapis.com](https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600&display=swap)" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+  :root {
+    --cream: #F7F3ED;
+    --warm:  #C9A87C;
+    --walnut:#3D2B1F;
+    --terra: #C4714A;
+    --char:  #1C1C1C;
+    --ease:  cubic-bezier(0.16,1,0.3,1);
+  }
+  html, body { height:100%; overflow:hidden; cursor:none; }
+  body { font-family:'Inter',sans-serif; background:var(--char); }
+
+  /* CURSOR */
+  #cur-dot, #cur-ring {
+    position:fixed; border-radius:50%;
+    pointer-events:none; z-index:9999;
+    transform:translate(-50%,-50%);
+  }
+  #cur-dot  { width:7px;height:7px;background:var(--warm); }
+  #cur-ring { width:34px;height:34px;border:1.5px solid var(--warm);
+              transition:width .25s var(--ease),height .25s var(--ease); }
+  body.hov #cur-ring { width:56px;height:56px;border-color:var(--terra); }
+
+  /* LAYOUT */
+  .hero {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    height:100vh;
+    position:relative;
+    overflow:hidden;
+  }
+
+  /* LEFT PANEL */
+  .left {
+    background:var(--char);
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    padding:48px 60px;
+    position:relative;
+    z-index:2;
+  }
+
+  .nav-top {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .logo {
+    font-family:'DM Serif Display',serif;
+    font-size:1.4rem;
+    color:var(--cream);
+    letter-spacing:.02em;
+  }
+  .logo span { color:var(--warm); }
+  .nav-links { display:flex; gap:28px; }
+  .nav-links a {
+    font-size:.72rem; font-weight:500;
+    letter-spacing:.1em; text-transform:uppercase;
+    color:rgba(247,243,237,.45);
+    text-decoration:none;
+    transition:color .25s;
+  }
+  .nav-links a:hover { color:var(--cream); }
+
+  .hero-body { padding:0 0 20px; }
+
+  .eyebrow {
+    display:inline-flex; align-items:center; gap:10px;
+    font-size:.65rem; font-weight:600;
+    letter-spacing:.2em; text-transform:uppercase;
+    color:var(--warm); margin-bottom:28px;
+  }
+  .eyebrow::before {
+    content:''; width:28px; height:1px;
+    background:var(--warm);
+  }
+
+  .headline {
+    font-family:'DM Serif Display',serif;
+    font-size:clamp(52px,6vw,88px);
+    line-height:.95;
+    color:var(--cream);
+    letter-spacing:-.03em;
+    margin-bottom:32px;
+  }
+  .headline em { color:var(--warm); font-style:italic; }
+
+  .sub {
+    font-size:.95rem; line-height:1.75;
+    color:rgba(247,243,237,.5);
+    font-weight:300; max-width:380px;
+    margin-bottom:44px;
+  }
+
+  .cta-row { display:flex; gap:14px; flex-wrap:wrap; }
+
+  .btn-fill {
+    display:inline-flex; align-items:center; gap:10px;
+    background:var(--warm); color:var(--walnut);
+    font-size:.72rem; font-weight:700;
+    letter-spacing:.14em; text-transform:uppercase;
+    padding:17px 34px; border:none; cursor:none;
+    text-decoration:none; position:relative; overflow:hidden;
+    transition:transform .3s,box-shadow .3s;
+  }
+  .btn-fill:hover { transform:translateY(-2px); box-shadow:0 14px 36px rgba(201,168,124,.3); }
+
+  .btn-line {
+    display:inline-flex; align-items:center; gap:10px;
+    background:transparent; color:var(--cream);
+    font-size:.72rem; font-weight:500;
+    letter-spacing:.14em; text-transform:uppercase;
+    padding:16px 33px;
+    border:1.5px solid rgba(247,243,237,.2);
+    cursor:none; text-decoration:none;
+    transition:border-color .3s;
+  }
+  .btn-line:hover { border-color:var(--warm); }
+
+  .hero-bottom {
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    padding-top:32px;
+    border-top:1px solid rgba(247,243,237,.07);
+  }
+  .stats { display:flex; gap:40px; }
+  .stat-num {
+    font-family:'DM Serif Display',serif;
+    font-size:2rem; color:var(--cream);
+    letter-spacing:-.02em; display:block;
+  }
+  .stat-lbl {
+    font-size:.62rem; letter-spacing:.12em;
+    text-transform:uppercase;
+    color:rgba(247,243,237,.3);
+  }
+
+  .scroll-hint {
+    display:flex; flex-direction:column;
+    align-items:center; gap:8px;
+    font-size:.6rem; letter-spacing:.15em;
+    text-transform:uppercase;
+    color:rgba(247,243,237,.3);
+  }
+  .scroll-line {
+    width:1px; height:44px;
+    background:linear-gradient(to bottom, var(--warm), transparent);
+    animation:sline 2s ease-in-out infinite;
+  }
+  @keyframes sline {
+    0%   { transform:scaleY(0);transform-origin:top; }
+    49%  { transform:scaleY(1);transform-origin:top; }
+    50%  { transform:scaleY(1);transform-origin:bottom; }
+    100% { transform:scaleY(0);transform-origin:bottom; }
+  }
+
+  /* RIGHT PANEL */
+  .right {
+    position:relative;
+    overflow:hidden;
+    background: linear-gradient(160deg, #2a1a0e 0%, #5c3317 60%, #8b6343 100%);
+  }
+
+  /* big decorative circle */
+  .right-circle {
+    position:absolute;
+    width:700px; height:700px;
+    border:1px solid rgba(201,168,124,.12);
+    border-radius:50%;
+    top:50%; left:50%;
+    transform:translate(-50%,-50%);
+    animation:spin-slow 30s linear infinite;
+  }
+  .right-circle::before {
+    content:'';
+    position:absolute;
+    width:500px; height:500px;
+    border:1px solid rgba(201,168,124,.08);
+    border-radius:50%;
+    top:50%; left:50%;
+    transform:translate(-50%,-50%);
+  }
+  @keyframes spin-slow { to { transform:translate(-50%,-50%) rotate(360deg); } }
+
+  .product-emoji {
+    position:absolute;
+    top:50%; left:50%;
+    transform:translate(-50%,-50%);
+    font-size:16rem;
+    animation:float-prod 6s ease-in-out infinite;
+    filter:drop-shadow(0 40px 60px rgba(0,0,0,.5));
+  }
+  @keyframes float-prod {
+    0%,100% { transform:translate(-50%,-52%); }
+    50%     { transform:translate(-50%,-48%); }
+  }
+
+  /* tag overlays */
+  .tag-chip {
+    position:absolute;
+    background:rgba(247,243,237,.07);
+    backdrop-filter:blur(16px);
+    border:1px solid rgba(247,243,237,.12);
+    padding:14px 20px;
+    display:flex; align-items:center; gap:12px;
+    animation:chip-float 5s ease-in-out infinite;
+  }
+  .tag-chip.top-left  { top:80px; left:40px; animation-delay:0s; }
+  .tag-chip.bot-right { bottom:100px; right:40px; animation-delay:-2.5s; }
+  @keyframes chip-float {
+    0%,100% { transform:translateY(0); }
+    50%     { transform:translateY(-8px); }
+  }
+  .chip-icon { font-size:1.4rem; }
+  .chip-label {
+    font-size:.6rem; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--warm);
+  }
+  .chip-val {
+    font-family:'DM Serif Display',serif;
+    font-size:.95rem; color:var(--cream);
+    margin-top:2px;
+  }
+
+  /* vertical label */
+  .vert-label {
+    position:absolute;
+    right:28px; top:50%;
+    transform:translateY(-50%) rotate(90deg);
+    font-size:.6rem; letter-spacing:.25em;
+    text-transform:uppercase;
+    color:rgba(247,243,237,.25);
+    white-space:nowrap;
+  }
+
+  /* gradient seam */
+  .seam {
+    position:absolute;
+    top:0; left:0; bottom:0;
+    width:80px;
+    background:linear-gradient(to right, var(--char), transparent);
+    z-index:3;
+  }
+</style>
+</head>
+<body>
+<div id="cur-dot"></div>
+<div id="cur-ring"></div>
+
+<section class="hero">
+
+  <!-- LEFT -->
+  <div class="left">
+    <div class="nav-top">
+      <div class="logo">Luminary<span>.</span></div>
+      <div class="nav-links">
+        <a href="#">Collections</a>
+        <a href="#">Designers</a>
+        <a href="#">Ideas</a>
+      </div>
+    </div>
+
+    <div class="hero-body">
+      <div class="eyebrow">New 2025 Collection</div>
+      <h1 class="headline">
+        Furniture<br/>
+        that<br/>
+        <em>outlasts</em><br/>
+        trends.
+      </h1>
+      <p class="sub">
+        Premium pieces crafted by master artisans —
+        built for rooms that deserve better than ordinary.
+      </p>
+      <div class="cta-row">
+        <a href="#" class="btn-fill">
+          Shop Collection
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <a href="#" class="btn-line">Our Story</a>
+      </div>
+    </div>
+
+    <div class="hero-bottom">
+      <div class="stats">
+        <div>
+          <span class="stat-num" data-target="840" data-suffix="+">0+</span>
+          <span class="stat-lbl">Curated pieces</span>
+        </div>
+        <div>
+          <span class="stat-num" data-target="38" data-suffix="">0</span>
+          <span class="stat-lbl">Designers</span>
+        </div>
+        <div>
+          <span class="stat-num" data-target="100" data-suffix="%">0%</span>
+          <span class="stat-lbl">Sustainable</span>
+        </div>
+      </div>
+      <div class="scroll-hint">
+        <div class="scroll-line"></div>
+        Scroll
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right">
+    <div class="seam"></div>
+    <div class="right-circle"></div>
+
+    <div class="tag-chip top-left">
+      <div class="chip-icon">⭐</div>
+      <div>
+        <div class="chip-label">Editor's Pick</div>
+        <div class="chip-val">Oslo Sectional</div>
+      </div>
+    </div>
+
+    <div class="product-emoji">🛋️</div>
+
+    <div class="tag-chip bot-right">
+      <div class="chip-icon">🚚</div>
+      <div>
+        <div class="chip-label">Free Delivery</div>
+        <div class="chip-val">White Glove Setup</div>
+      </div>
+    </div>
+
+    <div class="vert-label">Living Room — AW 2025</div>
+  </div>
+
+</section>
+
+<script>
+  // Cursor
+  const dot=document.getElementById('cur-dot'),ring=document.getElementById('cur-ring');
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.cssText=`left:${mx}px;top:${my}px`;});
+  (function loop(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.cssText=`left:${rx}px;top:${ry}px`;requestAnimationFrame(loop);})();
+  document.querySelectorAll('a,button').forEach(el=>{
+    el.addEventListener('mouseenter',()=>document.body.classList.add('hov'));
+    el.addEventListener('mouseleave',()=>document.body.classList.remove('hov'));
+  });
+  // Counters
+  document.querySelectorAll('.stat-num').forEach(el=>{
+    const target=+el.dataset.target, suffix=el.dataset.suffix;
+    let n=0; const step=target/60;
+    const iv=setInterval(()=>{n+=step;if(n>=target){n=target;clearInterval(iv);}el.textContent=Math.round(n)+suffix;},22);
+  });
+</script>
+</body>
+</html>
